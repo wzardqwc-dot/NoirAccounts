@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOIR ACCOUNTS</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --noir-white: #e8e8e8;
+            --noir-gray: #808080;
+            --noir-dark: #1a1a1a;
+            --noir-darker: #0d0d0d;
+            --noir-accent: #666666;
+            --noir-highlight: #ffffff;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #000000;
+            color: var(--noir-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Film grain effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>');
+            pointer-events: none;
+            z-index: 1000;
+            animation: grain 8s steps(10) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -10%); }
+            20% { transform: translate(-15%, 5%); }
+            30% { transform: translate(7%, -25%); }
+            40% { transform: translate(-5%, 25%); }
+            50% { transform: translate(-15%, 10%); }
+            60% { transform: translate(15%, 0%); }
+            70% { transform: translate(0%, 15%); }
+            80% { transform: translate(3%, 35%); }
+            90% { transform: translate(-10%, 10%); }
+        }
+
+        /* Vignette effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--noir-accent);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--noir-highlight);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            text-shadow: 
+                2px 2px 0px #000,
+                4px 4px 8px rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--noir-gray);
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        /* Rate Display */
+        .rate-display {
+            background: linear-gradient(135deg, var(--noir-darker) 0%, var(--noir-dark) 100%);
+            border: 1px solid var(--noir-accent);
+            border-radius: 0;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .rate-display .label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--noir-gray);
+            margin-bottom: 8px;
+        }
+
+        .rate-display .rate {
+            font-size: 24px;
+            color: var(--noir-highlight);
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Menu Cards */
+        .menu-card {
+            background: linear-gradient(135deg, var(--noir-dark) 0%, var(--noir-darker) 100%);
+            border: 1px solid var(--noir-accent);
+            border-left: 3px solid var(--noir-white);
+            padding: 25px 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            transition: width 0.3s ease;
+        }
+
+        .menu-card:hover::before {
+            width: 100%;
+        }
+
+        .menu-card:hover {
+            border-left-color: var(--noir-highlight);
+            transform: translateX(5px);
+            box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-card .icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+        }
+
+        .menu-card .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--noir-highlight);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .menu-card .description {
+            font-size: 12px;
+            color: var(--noir-gray);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Category Header */
+        .category-header {
+            background: var(--noir-darker);
+            border-top: 2px solid var(--noir-white);
+            border-bottom: 2px solid var(--noir-white);
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .category-header h2 {
+            font-size: 20px;
+            color: var(--noir-highlight);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 700;
+        }
+
+        /* Service Item */
+        .service-item {
+            background: var(--noir-dark);
+            border: 1px solid var(--noir-accent);
+            border-left: 2px solid var(--noir-gray);
+            padding: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .service-item::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            font-size: 20px;
+            color: var(--noir-white);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .service-item:hover {
+            background: var(--noir-darker);
+            border-left-color: var(--noir-white);
+            transform: translateX(3px);
+            box-shadow: -3px 3px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .service-item:hover::after {
+            right: 15px;
+            opacity: 1;
+        }
+
+        .service-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--noir-white);
+            letter-spacing: 1px;
+        }
+
+        .service-price {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .ton-price {
+            color: var(--noir-highlight);
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .usd-price {
+            color: var(--noir-gray);
+            font-size: 11px;
+            font-weight: 300;
+        }
+
+        /* Button */
+        .noir-button {
+            width: 100%;
+            padding: 18px;
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-white);
+            color: var(--noir-white);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .noir-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--noir-white);
+            transition: left 0.3s ease;
+        }
+
+        .noir-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .noir-button:hover::before {
+            left: 0;
+        }
+
+        .noir-button:hover {
+            color: var(--noir-darker);
+        }
+
+        .noir-button.secondary {
+            background: transparent;
+            border: 1px solid var(--noir-gray);
+            color: var(--noir-gray);
+        }
+
+        .noir-button.secondary:hover {
+            border-color: var(--noir-white);
+            color: var(--noir-white);
+        }
+
+        .noir-button.back {
+            background: transparent;
+            border: 1px solid var(--noir-accent);
+            color: var(--noir-accent);
+        }
+
+        /* Payment Info */
+        .payment-info {
+            background: var(--noir-darker);
+            border: 1px solid var(--noir-accent);
+            border-top: 3px solid var(--noir-white);
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .payment-info .label {
+            color: var(--noir-gray);
+            font-size: 11px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        .payment-info .value {
+            color: var(--noir-highlight);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .wallet-address {
+            background: #000000;
+            padding: 18px;
+            border: 1px solid var(--noir-accent);
+            word-break: break-all;
+            font-size: 12px;
+            color: var(--noir-white);
+            margin: 15px 0;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .wallet-address:hover {
+            background: var(--noir-dark);
+            border-color: var(--noir-white);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--noir-accent);
+            border-left: 3px solid var(--noir-white);
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .warning-icon {
+            color: var(--noir-white);
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .warning-text {
+            font-size: 13px;
+            color: var(--noir-gray);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .warning-text strong {
+            color: var(--noir-white);
+            font-weight: 700;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--noir-accent);
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .info-icon {
+            color: var(--noir-gray);
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: var(--noir-gray);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .info-text strong {
+            color: var(--noir-white);
+            font-weight: 700;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-white);
+            padding: 30px 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            filter: grayscale(100%);
+        }
+
+        .success-title {
+            font-size: 22px;
+            color: var(--noir-highlight);
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .success-text {
+            font-size: 14px;
+            color: var(--noir-gray);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+
+        /* Scanlines effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 998;
+        }
+
+        /* Reviews Section */
+        .reviews-section {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-accent);
+            border-right: 5px solid var(--noir-gray);
+            padding: 25px 20px;
+            margin-bottom: 30px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        /* News Section */
+        .news-section {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-white);
+            border-left: 5px solid var(--noir-white);
+            padding: 25px 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .news-section::before {
+            content: 'BREAKING';
+            position: absolute;
+            top: 8px;
+            right: -30px;
+            background: var(--noir-white);
+            color: #000;
+            padding: 2px 40px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transform: rotate(45deg);
+        }
+
+        .news-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .news-icon {
+            font-size: 24px;
+        }
+
+        .news-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .news-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--noir-gray);
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .news-item:hover {
+            border-left-color: var(--noir-white);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .news-date {
+            font-size: 10px;
+            color: var(--noir-gray);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .news-text {
+            font-size: 13px;
+            color: var(--noir-white);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .news-badge {
+            display: inline-block;
+            background: var(--noir-white);
+            color: #000;
+            padding: 2px 8px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        /* Assortment Section */
+        .assortment-section {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-accent);
+            border-top: 5px solid var(--noir-gray);
+            padding: 25px 20px;
+            margin-bottom: 30px;
+        }
+
+        .assortment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--noir-accent);
+        }
+
+        .assortment-icon {
+            font-size: 24px;
+        }
+
+        .assortment-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .assortment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .assortment-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--noir-accent);
+            border-top: 3px solid var(--noir-gray);
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .assortment-card:hover {
+            border-top-color: var(--noir-white);
+            border-top-width: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .assortment-emoji {
+            font-size: 32px;
+            margin-bottom: 12px;
+            filter: grayscale(100%);
+        }
+
+        .assortment-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--noir-white);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .assortment-count {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--noir-highlight);
+            font-family: 'Share Tech Mono', monospace;
+            margin-bottom: 5px;
+        }
+
+        .assortment-label {
+            font-size: 9px;
+            color: var(--noir-gray);
+            letter-spacing: 1px;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-accent);
+            padding: 25px 20px;
+            margin-bottom: 30px;
+        }
+
+        .stats-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--noir-accent);
+        }
+
+        .stats-icon {
+            font-size: 24px;
+        }
+
+        .stats-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--noir-accent);
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--noir-white), transparent);
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.05);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--noir-highlight);
+            font-family: 'Share Tech Mono', monospace;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--noir-gray);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .reviews-section::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .reviews-section::-webkit-scrollbar-track {
+            background: var(--noir-darker);
+        }
+
+        .reviews-section::-webkit-scrollbar-thumb {
+            background: var(--noir-gray);
+        }
+
+        .reviews-section::-webkit-scrollbar-thumb:hover {
+            background: var(--noir-white);
+        }
+
+        .reviews-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--noir-accent);
+        }
+
+        .reviews-icon {
+            font-size: 24px;
+        }
+
+        .reviews-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--noir-accent);
+            border-top: 2px solid var(--noir-gray);
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .review-item:hover {
+            border-top-color: var(--noir-white);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .review-author {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 1px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .review-rating {
+            font-size: 12px;
+            color: var(--noir-white);
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 12px;
+            color: var(--noir-gray);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .review-date {
+            font-size: 9px;
+            color: var(--noir-gray);
+            letter-spacing: 1px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--noir-darker);
+            border-top: 2px solid var(--noir-white);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            z-index: 1001;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--noir-accent);
+            color: var(--noir-gray);
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .nav-btn:last-child {
+            border-right: none;
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--noir-white);
+            border-top: 3px solid var(--noir-white);
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--noir-white);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+            padding-bottom: 80px;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            background: var(--noir-darker);
+            border: 2px solid var(--noir-accent);
+            padding: 25px 20px;
+            margin-bottom: 20px;
+        }
+
+        .faq-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--noir-accent);
+        }
+
+        .faq-icon {
+            font-size: 24px;
+        }
+
+        .faq-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--noir-white);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .faq-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--noir-accent);
+            border-left: 3px solid var(--noir-gray);
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-left-color: var(--noir-white);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .faq-question {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--noir-white);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .faq-answer {
+            font-size: 12px;
+            color: var(--noir-gray);
+            line-height: 1.6;
+            display: none;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        .faq-item.open {
+            border-left-width: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="container">
+        <div class="header">
+            <div class="logo">NOIR ACCOUNTS</div>
+            <div class="subtitle">PREMIUM VERIFICATION</div>
+        </div>
+
+        <div class="rate-display">
+            <div class="label">КУРС ОБМЕНА</div>
+            <div class="rate">1 TON = <span id="currentRate">1.5</span> USDT</div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="mainMenu">
+            <!-- News & Reviews Tab -->
+            <div id="newsTab" class="content-section active">
+            <!-- News Section -->
+            <div class="news-section">
+                <div class="news-header">
+                    <span class="news-icon">📰</span>
+                    <span class="news-title">Главные новости</span>
+                </div>
+                
+                <div class="news-item">
+                    <div class="news-date">17.02.2026 • 14:30</div>
+                    <div class="news-text">
+                        Новое поступление: Coinbase Pro и Gemini Advanced аккаунты теперь в наличии! Ограниченная партия.
+                    </div>
+                    <span class="news-badge">НОВИНКА</span>
+                </div>
+
+                <div class="news-item">
+                    <div class="news-date">16.02.2026 • 09:15</div>
+                    <div class="news-text">
+                        Специальное предложение: скидка 20% на все Binance аккаунты до конца недели. Успей забрать!
+                    </div>
+                    <span class="news-badge">АКЦИЯ</span>
+                </div>
+
+                <div class="news-item">
+                    <div class="news-date">15.02.2026 • 18:45</div>
+                    <div class="news-text">
+                        Улучшена система безопасности: все аккаунты проходят тройную проверку перед отправкой.
+                    </div>
+                    <span class="news-badge">ОБНОВЛЕНИЕ</span>
+                </div>
+            </div>
+
+            <!-- Assortment Section -->
+            <div class="assortment-section">
+                <div class="assortment-header">
+                    <span class="assortment-icon">📦</span>
+                    <span class="assortment-title">Ассортимент</span>
+                </div>
+                
+                <div class="assortment-grid">
+                    <div class="assortment-card" onclick="showServicesByCategory('crypto')">
+                        <div class="assortment-emoji">🪙</div>
+                        <div class="assortment-name">Криптобиржи</div>
+                        <div class="assortment-count">12</div>
+                        <div class="assortment-label">аккаунтов</div>
+                    </div>
+
+                    <div class="assortment-card" onclick="showServicesByCategory('payment')">
+                        <div class="assortment-emoji">💳</div>
+                        <div class="assortment-name">Платежки</div>
+                        <div class="assortment-count">3</div>
+                        <div class="assortment-label">аккаунтов</div>
+                    </div>
+
+                    <div class="assortment-card" onclick="showServicesByCategory('trading')">
+                        <div class="assortment-emoji">📈</div>
+                        <div class="assortment-name">Трейдинг</div>
+                        <div class="assortment-count">1</div>
+                        <div class="assortment-label">аккаунт</div>
+                    </div>
+
+                    <div class="assortment-card" onclick="showInfo()">
+                        <div class="assortment-emoji">ℹ️</div>
+                        <div class="assortment-name">Инфо</div>
+                        <div class="assortment-count">24/7</div>
+                        <div class="assortment-label">поддержка</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stats-header">
+                    <span class="stats-icon">📊</span>
+                    <span class="stats-title">Статистика</span>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">500+</div>
+                        <div class="stat-label">Продаж</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-value">98%</div>
+                        <div class="stat-label">Успешность</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-value">16</div>
+                        <div class="stat-label">Платформ</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-value">24ч</div>
+                        <div class="stat-label">Доставка</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="reviews-section">
+                <div class="reviews-header">
+                    <span class="reviews-icon">⭐</span>
+                    <span class="reviews-title">Отзывы клиентов</span>
+                </div>
+                
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@deadinside228</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        бро я в шоке, реально работает) binance прилетел за 8 часов, думал кидалово но нет, красавчики
+                    </div>
+                    <div class="review-date">14.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@cryptoking_uz</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        Братья респект! Bybit топ, уже третий акк беру. Саппорт огонь, отвечают за минуту. Буду рекомендовать
+                    </div>
+                    <div class="review-date">13.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@m1ke_trader</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        Качество на высоте, PayPal Business прилетел мгновенно. Все данные рабочие, лимиты норм. Рекомендую👍
+                    </div>
+                    <div class="review-date">11.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@xXx_destroyer_xXx</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        ахаххаха не ожидал что зайдет, окх взял для арбитража, пашет как зверь, уже отбил акк за неделю лол
+                    </div>
+                    <div class="review-date">09.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@natashaZ</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        Девочки, берите не думайте! Coinbase отличный, верификация полная. Поддержка помогла со всем разобраться ❤️
+                    </div>
+                    <div class="review-date">07.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@v1t4liy777</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        4ый раз заказываю, всё четко как часы. revolut business вообще бомба, никаких банов, всё чисто
+                    </div>
+                    <div class="review-date">05.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@lena_fox</div>
+                        <div class="review-rating">★★★★☆</div>
+                    </div>
+                    <div class="review-text">
+                        Долго думала заказывать или нет. Crypto.com Metal пришел за 20 часов, не 12 как обещали, но аккаунт топ
+                    </div>
+                    <div class="review-date">03.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@d4rkside</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        братва не парьтесь, тут всё легит. kraken взял для стейкинга, работает без косяков, ответили на все вопросы
+                    </div>
+                    <div class="review-date">01.02.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@max_chill</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        ребят это просто огонь, huobi прилетел быстрее чем пицца))) лимиты высокие, все гуд, берите не пожалеете
+                    </div>
+                    <div class="review-date">30.01.2026</div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-top">
+                        <div class="review-author">@anonymus_1337</div>
+                        <div class="review-rating">★★★★★</div>
+                    </div>
+                    <div class="review-text">
+                        норм магаз, paxful seller акк топчик, уже торгую неделю, профит идет, продавцы красавчики
+                    </div>
+                    <div class="review-date">28.01.2026</div>
+                </div>
+            </div>
+            </div>
+
+            <!-- FAQ Tab -->
+            <div id="faqTab" class="content-section">
+                <div class="faq-section">
+                    <div class="faq-header">
+                        <span class="faq-icon">❓</span>
+                        <span class="faq-title">Частые вопросы</span>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Как происходит покупка?</div>
+                        <div class="faq-answer">
+                            1. Выберите нужный аккаунт<br>
+                            2. Оплатите указанную сумму в TON<br>
+                            3. Свяжитесь с поддержкой и отправьте скриншот<br>
+                            4. Получите доступ к аккаунту в течение 24 часов
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Безопасны ли аккаунты?</div>
+                        <div class="faq-answer">
+                            Все аккаунты проходят тройную проверку перед продажей. Мы гарантируем полную верификацию и рабочее состояние. В случае проблем - замена в течение 48 часов.
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Сколько времени занимает доставка?</div>
+                        <div class="faq-answer">
+                            Обычно доставка занимает от 8 до 24 часов после подтверждения оплаты. В редких случаях может потребоваться до 48 часов.
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Можно ли вернуть деньги?</div>
+                        <div class="faq-answer">
+                            Возврат возможен только если аккаунт оказался нерабочим, и мы не смогли предоставить замену в течение 48 часов.
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Какие платформы доступны?</div>
+                        <div class="faq-answer">
+                            Криптобиржи: Binance, Bybit, OKX, Coinbase, Kraken и др.<br>
+                            Платежные системы: PayPal, Revolut, Paxful<br>
+                            Трейдинг: Webull и другие платформы
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Как связаться с поддержкой?</div>
+                        <div class="faq-answer">
+                            Поддержка доступна 24/7 через Telegram: @RealShitTaken<br>
+                            Среднее время ответа: 5-10 минут
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Почему оплата только в TON?</div>
+                        <div class="faq-answer">
+                            TON обеспечивает быстрые и анонимные транзакции с низкими комиссиями. Это самый удобный способ для обеих сторон.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="content-section">
+                <div class="assortment-section">
+                    <div class="assortment-header">
+                        <span class="assortment-icon">📦</span>
+                        <span class="assortment-title">Все товары</span>
+                    </div>
+                    
+                    <div class="assortment-grid">
+                        <div class="assortment-card" onclick="showServicesByCategory('crypto')">
+                            <div class="assortment-emoji">🪙</div>
+                            <div class="assortment-name">Криптобиржи</div>
+                            <div class="assortment-count">12</div>
+                            <div class="assortment-label">аккаунтов</div>
+                        </div>
+
+                        <div class="assortment-card" onclick="showServicesByCategory('payment')">
+                            <div class="assortment-emoji">💳</div>
+                            <div class="assortment-name">Платежки</div>
+                            <div class="assortment-count">3</div>
+                            <div class="assortment-label">аккаунтов</div>
+                        </div>
+
+                        <div class="assortment-card" onclick="showServicesByCategory('trading')">
+                            <div class="assortment-emoji">📈</div>
+                            <div class="assortment-name">Трейдинг</div>
+                            <div class="assortment-count">1</div>
+                            <div class="assortment-label">аккаунт</div>
+                        </div>
+
+                        <div class="assortment-card" onclick="showInfo()">
+                            <div class="assortment-emoji">ℹ️</div>
+                            <div class="assortment-name">Инфо</div>
+                            <div class="assortment-count">24/7</div>
+                            <div class="assortment-label">поддержка</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="stats-header">
+                        <span class="stats-icon">📊</span>
+                        <span class="stats-title">Статистика</span>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">500+</div>
+                            <div class="stat-label">Продаж</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-value">98%</div>
+                            <div class="stat-label">Успешность</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-value">16</div>
+                            <div class="stat-label">Платформ</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-value">24ч</div>
+                            <div class="stat-label">Доставка</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="showCategories()">
+                <div class="icon">💰</div>
+                <div class="title">Купить верификацию</div>
+                <div class="description">Выберите платформу</div>
+            </div>
+
+            <div class="menu-card" onclick="updateRate()">
+                <div class="icon">🔄</div>
+                <div class="title">Обновить курс</div>
+                <div class="description">Актуальный курс TON/USDT</div>
+            </div>
+
+            <div class="menu-card" onclick="showSupport()">
+                <div class="icon">🆘</div>
+                <div class="title">Поддержка</div>
+                <div class="description">Связаться с оператором</div>
+            </div>
+
+            <div class="menu-card" onclick="showInfo()">
+                <div class="icon">ℹ️</div>
+                <div class="title">Информация</div>
+                <div class="description">О сервисе и гарантиях</div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="switchTab('news')" id="navNews">
+                <span class="nav-icon">📰</span>
+                <span class="nav-label">Новости</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('faq')" id="navFaq">
+                <span class="nav-icon">❓</span>
+                <span class="nav-label">FAQ</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('products')" id="navProducts">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-label">Товары</span>
+            </button>
+        </div>
+
+        <!-- Categories Menu -->
+        <div id="categoriesMenu" class="hidden">
+            <div class="category-header">
+                <h2>ВЫБЕРИТЕ КАТЕГОРИЮ</h2>
+            </div>
+
+            <div class="menu-card" onclick="showServicesByCategory('crypto')">
+                <div class="icon">₿</div>
+                <div class="title">Криптобиржи</div>
+                <div class="description">Binance, Bybit, OKX и другие</div>
+            </div>
+
+            <div class="menu-card" onclick="showServicesByCategory('payment')">
+                <div class="icon">💳</div>
+                <div class="title">Платежные системы</div>
+                <div class="description">PayPal, Revolut и другие</div>
+            </div>
+
+            <div class="menu-card" onclick="showServicesByCategory('trading')">
+                <div class="icon">📊</div>
+                <div class="title">Трейдинг платформы</div>
+                <div class="description">Webull и другие</div>
+            </div>
+
+            <button class="noir-button back" onclick="showMainMenu()"><span>← НАЗАД</span></button>
+        </div>
+
+        <!-- Services List -->
+        <div id="servicesList" class="hidden">
+            <h2 id="categoryTitle" style="color: var(--noir-highlight); margin-bottom: 25px; text-align: center; text-transform: uppercase; letter-spacing: 3px; font-size: 18px; border-bottom: 1px solid var(--noir-accent); padding-bottom: 15px;"></h2>
+            <div id="servicesContainer"></div>
+            <button class="noir-button back" onclick="showCategories()"><span>← К КАТЕГОРИЯМ</span></button>
+        </div>
+
+        <!-- Payment Screen -->
+        <div id="paymentScreen" class="hidden">
+            <div class="category-header">
+                <h2>ОПЛАТА ЗАКАЗА</h2>
+            </div>
+            
+            <div class="payment-info">
+                <div class="label">Услуга:</div>
+                <div class="value" id="selectedService"></div>
+                
+                <div class="label">Стоимость (USD):</div>
+                <div class="value" id="usdPrice"></div>
+                
+                <div class="label">К оплате (TON):</div>
+                <div class="value" id="tonPrice"></div>
+                
+                <div class="label">Адрес кошелька:</div>
+                <div class="wallet-address" id="walletAddress" onclick="copyWallet()">
+                    TKiPQtdcDFuPn91kc7BxvDX7GPHpjJMaNh
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <span class="warning-icon">⚠</span>
+                <span class="warning-text">
+                    <strong>ВАЖНО:</strong><br>
+                    • Отправьте ТОЧНУЮ сумму на указанный адрес<br>
+                    • После оплаты свяжитесь с поддержкой<br>
+                    • Отправьте скриншот транзакции оператору
+                </span>
+            </div>
+
+            <div class="info-box">
+                <span class="info-icon">💡</span>
+                <span class="info-text">
+                    <strong>ИНСТРУКЦИЯ:</strong><br>
+                    1. Скопируйте адрес (нажмите на него)<br>
+                    2. Откройте TON кошелек<br>
+                    3. Отправьте указанную сумму<br>
+                    4. Свяжитесь с поддержкой<br>
+                    5. Отправьте скриншот транзакции
+                </span>
+            </div>
+
+            <button class="noir-button" onclick="contactSupport()"><span>📱 СВЯЗАТЬСЯ С ПОДДЕРЖКОЙ</span></button>
+            <button class="noir-button secondary" onclick="showPaymentHelp()"><span>🆘 ПОМОЩЬ</span></button>
+            <button class="noir-button back" onclick="showCategories()"><span>← В МЕНЮ</span></button>
+        </div>
+
+        <!-- Support Screen -->
+        <div id="supportScreen" class="hidden">
+            <div class="category-header">
+                <h2>ПОДДЕРЖКА</h2>
+            </div>
+
+            <div class="success-box">
+                <div class="success-icon">📱</div>
+                <div class="success-title">СВЯЖИТЕСЬ С НАМИ</div>
+                <div class="success-text">
+                    Оператор готов помочь 24/7<br>
+                    Отправьте скриншот после оплаты
+                </div>
+            </div>
+
+            <div class="payment-info">
+                <div class="label">Telegram:</div>
+                <div class="value">@RealShitTaken</div>
+                <p style="margin-top: 15px; font-size: 13px; line-height: 1.8; color: var(--noir-gray); font-weight: 300;">
+                    <strong style="color: var(--noir-white);">Что написать:</strong><br>
+                    1. Название услуги<br>
+                    2. Сумму оплаты<br>
+                    3. Скриншот транзакции<br>
+                    4. Ваш ID: <span style="color: var(--noir-white); font-family: 'Share Tech Mono', monospace;" id="userIdDisplay">Загрузка...</span>
+                </p>
+            </div>
+
+            <button class="noir-button" onclick="window.open('https://t.me/RealShitTaken', '_blank')"><span>💬 ОТКРЫТЬ ЧАТ</span></button>
+            <button class="noir-button back" onclick="showMainMenu()"><span>← НАЗАД</span></button>
+        </div>
+
+        <!-- Info Screen -->
+        <div id="infoScreen" class="hidden">
+            <div class="category-header">
+                <h2>ИНФОРМАЦИЯ</h2>
+            </div>
+
+            <div class="payment-info">
+                <div class="label">О СЕРВИСЕ:</div>
+                <div style="margin-top: 15px; font-size: 14px; line-height: 2; color: var(--noir-gray); font-weight: 300;">
+                    <strong style="color: var(--noir-white);">Курс:</strong> 1 TON = <span id="infoRate">1.5</span> USDT<br>
+                    <strong style="color: var(--noir-white);">Оплата:</strong> Только TON<br>
+                    <strong style="color: var(--noir-white);">Обработка:</strong> 1-24 часа<br>
+                    <strong style="color: var(--noir-white);">Гарантия:</strong> 30 дней<br>
+                    <strong style="color: var(--noir-white);">Доставка:</strong> Цифровая<br>
+                    <strong style="color: var(--noir-white);">Макс. цена:</strong> 70 USDT<br>
+                    <strong style="color: var(--noir-white);">Поддержка:</strong> 24/7
+                </div>
+            </div>
+
+            <div class="info-box">
+                <span class="info-icon">📋</span>
+                <span class="info-text">
+                    <strong>ПРОЦЕСС ПОКУПКИ:</strong><br>
+                    1. Выберите услугу<br>
+                    2. Оплатите сумму<br>
+                    3. Свяжитесь с поддержкой<br>
+                    4. Отправьте скриншот<br>
+                    5. Получите доступ за 24 часа
+                </span>
+            </div>
+
+            <button class="noir-button back" onclick="showMainMenu()"><span>← НАЗАД</span></button>
+        </div>
+    </div>
+
+    <script>
+        // Telegram WebApp initialization
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        // Configuration
+        const TON_USD_RATE = 1.5;
+        const YOUR_WALLET = 'TKiPQtdcDFuPn91kc7BxvDX7GPHpjJMaNh';
+        
+        // Все цены до 70 USD
+        const SERVICES = {
+            // Криптобиржи
+            'binance_basic': {name: 'Binance Basic', usd: 25, category: 'crypto'},
+            'binance_advanced': {name: 'Binance Advanced', usd: 45, category: 'crypto'},
+            'bybit_verif': {name: 'Bybit Verified', usd: 30, category: 'crypto'},
+            'bybit_pro': {name: 'Bybit Pro', usd: 60, category: 'crypto'},
+            'coinbase_basic': {name: 'Coinbase Basic', usd: 35, category: 'crypto'},
+            'kraken_verif': {name: 'Kraken Verified', usd: 40, category: 'crypto'},
+            'okx_level1': {name: 'OKX Level 1', usd: 20, category: 'crypto'},
+            'okx_level2': {name: 'OKX Level 2', usd: 45, category: 'crypto'},
+            'huobi_basic': {name: 'Huobi Basic', usd: 25, category: 'crypto'},
+            'bitget_verif': {name: 'Bitget Verified', usd: 35, category: 'crypto'},
+            'kucoin_basic': {name: 'KuCoin Basic', usd: 15, category: 'crypto'},
+            'kucoin_advanced': {name: 'KuCoin Advanced', usd: 40, category: 'crypto'},
+            'gemini_basic': {name: 'Gemini Basic', usd: 30, category: 'crypto'},
+            'crypto_com_basic': {name: 'Crypto.com Basic', usd: 25, category: 'crypto'},
+            'crypto_com_metal': {name: 'Crypto.com Metal', usd: 70, category: 'crypto'},
+            
+            // Платежные системы
+            'paypal_business': {name: 'PayPal Business', usd: 50, category: 'payment'},
+            'revolut_business': {name: 'Revolut Business', usd: 70, category: 'payment'},
+            'paxful_seller': {name: 'Paxful Seller', usd: 55, category: 'payment'},
+            
+            // Трейдинг
+            'webull_verif': {name: 'Webull Verified', usd: 45, category: 'trading'},
+        };
+
+        let selectedServiceKey = null;
+        let currentCategory = null;
+
+        // Display user ID
+        if (tg.initDataUnsafe?.user?.id) {
+            document.getElementById('userIdDisplay').textContent = tg.initDataUnsafe.user.id;
+        }
+
+        function usdToTon(usd) {
+            return (usd / TON_USD_RATE).toFixed(2);
+        }
+
+        function hideAllScreens() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('categoriesMenu').classList.add('hidden');
+            document.getElementById('servicesList').classList.add('hidden');
+            document.getElementById('paymentScreen').classList.add('hidden');
+            document.getElementById('supportScreen').classList.add('hidden');
+            document.getElementById('infoScreen').classList.add('hidden');
+        }
+
+        // Tab switching functions
+        function switchTab(tab) {
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            if (tab === 'news') {
+                document.getElementById('newsTab').classList.add('active');
+                document.getElementById('navNews').classList.add('active');
+            } else if (tab === 'faq') {
+                document.getElementById('faqTab').classList.add('active');
+                document.getElementById('navFaq').classList.add('active');
+            } else if (tab === 'products') {
+                document.getElementById('productsTab').classList.add('active');
+                document.getElementById('navProducts').classList.add('active');
+            }
+        }
+
+        // FAQ toggle function
+        function toggleFaq(element) {
+            element.classList.toggle('open');
+        }
+
+        function showMainMenu() {
+            hideAllScreens();
+            document.getElementById('mainMenu').classList.remove('hidden');
+            tg.BackButton.hide();
+        }
+
+        function showCategories() {
+            hideAllScreens();
+            document.getElementById('categoriesMenu').classList.remove('hidden');
+            tg.BackButton.show();
+            tg.BackButton.onClick(showMainMenu);
+        }
+
+        function showServicesByCategory(category) {
+            currentCategory = category;
+            hideAllScreens();
+            document.getElementById('servicesList').classList.remove('hidden');
+            
+            const titles = {
+                'crypto': 'КРИПТОБИРЖИ',
+                'payment': 'ПЛАТЕЖНЫЕ СИСТЕМЫ',
+                'trading': 'ТРЕЙДИНГ ПЛАТФОРМЫ'
+            };
+            document.getElementById('categoryTitle').textContent = titles[category];
+            
+            const container = document.getElementById('servicesContainer');
+            container.innerHTML = '';
+            
+            for (let key in SERVICES) {
+                const service = SERVICES[key];
+                if (service.category === category) {
+                    const ton = usdToTon(service.usd);
+                    
+                    const item = document.createElement('div');
+                    item.className = 'service-item';
+                    item.onclick = () => selectService(key);
+                    item.innerHTML = `
+                        <div class="service-name">${service.name}</div>
+                        <div class="service-price">
+                            <div class="ton-price">${ton} TON</div>
+                            <div class="usd-price">${service.usd} USDT</div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                }
+            }
+            
+            tg.BackButton.show();
+            tg.BackButton.onClick(showCategories);
+        }
+
+        function selectService(key) {
+            selectedServiceKey = key;
+            const service = SERVICES[key];
+            const ton = usdToTon(service.usd);
+            
+            hideAllScreens();
+            document.getElementById('paymentScreen').classList.remove('hidden');
+            document.getElementById('selectedService').textContent = service.name;
+            document.getElementById('usdPrice').textContent = `${service.usd} USDT`;
+            document.getElementById('tonPrice').textContent = `${ton} TON`;
+            
+            tg.sendData(JSON.stringify({
+                action: 'service_selected',
+                service: key,
+                name: service.name,
+                usd: service.usd,
+                ton: ton,
+                user_id: tg.initDataUnsafe?.user?.id,
+                username: tg.initDataUnsafe?.user?.username
+            }));
+            
+            tg.BackButton.show();
+            tg.BackButton.onClick(showCategories);
+        }
+
+        function contactSupport() {
+            if (!selectedServiceKey) {
+                tg.showAlert('Сначала выберите услугу для покупки');
+                return;
+            }
+            
+            const service = SERVICES[selectedServiceKey];
+            const ton = usdToTon(service.usd);
+            
+            tg.sendData(JSON.stringify({
+                action: 'contact_support',
+                service: selectedServiceKey,
+                name: service.name,
+                ton: ton,
+                usd: service.usd,
+                user_id: tg.initDataUnsafe?.user?.id,
+                username: tg.initDataUnsafe?.user?.username
+            }));
+            
+            window.open('https://t.me/RealShitTaken', '_blank');
+            
+            tg.showAlert('После оплаты отправьте скриншот транзакции оператору вместе с названием услуги');
+        }
+
+        function copyWallet() {
+            navigator.clipboard.writeText(YOUR_WALLET).then(() => {
+                tg.showPopup({
+                    title: 'Скопировано',
+                    message: 'Адрес кошелька скопирован в буфер обмена',
+                    buttons: [{type: 'ok'}]
+                });
+            });
+        }
+
+        function showPaymentHelp() {
+            tg.showPopup({
+                title: 'Помощь с оплатой',
+                message: '1. Установите TON кошелек\n2. Купите TON\n3. Отправьте точную сумму\n4. Свяжитесь с поддержкой\n5. Отправьте скриншот',
+                buttons: [{type: 'ok'}]
+            });
+        }
+
+        function updateRate() {
+            tg.showAlert(`Текущий курс: 1 TON = ${TON_USD_RATE} USDT\n\nВсе цены автоматически конвертируются по этому курсу.`);
+        }
+
+        function showSupport() {
+            hideAllScreens();
+            document.getElementById('supportScreen').classList.remove('hidden');
+            tg.BackButton.show();
+            tg.BackButton.onClick(showMainMenu);
+        }
+
+        function showInfo() {
+            hideAllScreens();
+            document.getElementById('infoScreen').classList.remove('hidden');
+            document.getElementById('infoRate').textContent = TON_USD_RATE;
+            tg.BackButton.show();
+            tg.BackButton.onClick(showMainMenu);
+        }
+
+        // Set theme colors
+        tg.setHeaderColor('#000000');
+        tg.setBackgroundColor('#000000');
+    </script>
+</body>
+</html>
